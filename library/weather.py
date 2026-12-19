@@ -14,6 +14,7 @@ from library.logger import log_exception
 
 
 CONFIG: dict = {}
+RETRY = 5
 
 
 def init_config() -> None:
@@ -67,18 +68,25 @@ def request_rain_info(coordinate_x: float, coordinate_y: float, days: int = 1) -
     if days <= 0:
         return None
 
-    try:
-        resp = requests.get(
-            'https://api.weatherapi.com/v1/forecast.json',
-            params={
-                'key': CONFIG.get('token'),
-                'q': str(coordinate_x) + ',' + str(coordinate_y),
-                'days': str(days),
-            },
-        )
-    except Exception as e:
-        log_exception(e)
-        return None
+    resp = None
+
+    for _try_counter in range(RETRY):
+        try:
+            resp = requests.get(
+                'https://api.weatherapi.com/v1/forecast.json',
+                params={
+                    'key': CONFIG.get('token'),
+                    'q': str(coordinate_x) + ',' + str(coordinate_y),
+                    'days': str(days),
+                },
+            )
+        except requests.exceptions.Timeout as e:
+            log_exception(e)
+        except Exception as e:
+            log_exception(e)
+            return None
+        else:
+            break
 
     if not isinstance(resp, Response) or resp.status_code != 200:
         return None

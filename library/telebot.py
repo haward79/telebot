@@ -7,7 +7,7 @@ from library.logger import log_exception
 
 
 CONFIG: dict = {}
-RETRY = 3
+RETRY = 5
 
 
 def init_config() -> None:
