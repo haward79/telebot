@@ -7,7 +7,11 @@ FROM $CI_REGISTRY/$CI_PROJECT_NAMESPACE/lazy_images/uv
 COPY ./pyproject.toml ./uv.lock ./.python-version ./*.py ./*.bash /app/
 COPY ./library /app/library
 
+RUN adduser -s /sbin/nologin -D -H uvruntime && chown -R uvruntime /app
+
 WORKDIR /app
+
+USER uvruntime
 
 RUN uv sync --no-dev
 
