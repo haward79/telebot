@@ -10,4 +10,4 @@ WORKDIR /app
 
 RUN uv sync --no-dev
 
-ENTRYPOINT ["bash", "-c", "uv run --no-dev python calendar_notification.py &; uv run --no-dev python reply.py"]
+ENTRYPOINT ["sh", "-c", "uv run --no-dev python calendar_notification.py & uv run --no-dev python reply.py"]
